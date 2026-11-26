@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dice of Fate 구현 지도</title>
+<meta name="description" content="Dice of Fate: Aether Chronicles의 한 판 흐름과 구현한 시스템을 펼쳐 보는 지도">
+<link rel="icon" href="img/key-art.png">
+<link rel="stylesheet" href="map.css">
+</head>
+<body>
+<header id="bar">
+  <div class="ttl"><img src="img/key-art.png" alt=""><b>Dice of Fate 구현 지도</b><span>Unity 6 · C# 307파일 28,861줄</span></div>
+  <div class="acts">
+    <button type="button" class="btn" id="btn-stars">핵심 구현 <b id="scount">0</b></button>
+    <button type="button" class="btn" id="btn-about">이 지도는</button>
+    <button type="button" class="btn" id="btn-gal">화면 모아 보기</button>
+    <button type="button" class="btn main" id="btn-fit">전체 보기</button>
+  </div>
+</header>
+<main id="view" aria-label="구현 지도">
+  <div id="world">
+    <svg id="links" aria-hidden="true"><defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9z"/></marker>
+      <marker id="ahl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9z"/></marker>
+      <marker id="ahm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9z"/></marker>
+    </defs><g id="lg"></g></svg>
+    <div id="nodes"></div>
+  </div>
+</main>
+<aside id="pop" hidden></aside>
+<aside id="pic" hidden aria-label="게임 화면"></aside>
+<div id="gal" hidden role="dialog" aria-modal="true" aria-label="화면 모아 보기"><div class="gal-h"><b>화면 모아 보기</b><nav class="gal-toc" id="gal-toc" aria-label="화면 목록"></nav><button type="button" class="x" id="gal-x" aria-label="닫기">×</button></div><div class="gal-b" id="gal-b"><div class="gal-in" id="gal-in"></div></div></div>
+<div class="zoom"><button type="button" id="zin" aria-label="확대">+</button><button type="button" id="zout" aria-label="축소">−</button></div>
+<p class="hint">노드를 누르면 설명 · 휠로 확대 · 빈 곳을 끌어서 이동 · 0 전체 보기</p>
+<script src="map-data.js"></script>
+<script src="map.js"></script>
+</body>
+</html>
