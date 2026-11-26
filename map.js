@@ -533,22 +533,41 @@
 
   // ---------- 화면 캡처 ----------
   // 노드의 shot이 가리키는 이미지를 넓은 화면에서는 패널에, 좁은 화면에서는 팝업 맨 위에 보인다.
-  // 파일이 아직 없으면 "캡처 예정" 자리와 넣을 파일 이름을 보인다.
+  // 파일이 아직 없는 칸은 숨긴다. 주소에 ?todo를 붙이면 숨기지 않고 "캡처 예정" 자리와 넣을 파일 이름을 보인다.
   const PIC_KEY = 'dof-map-pic';
   let picOn = true;
   try { picOn = localStorage.getItem(PIC_KEY) !== 'off'; } catch (e) { /* 저장소를 못 쓰면 늘 펼친다 */ }
   let picNode = null, picSide = null;
   const sideMode = () => innerWidth > 900;
   const galOpen = () => !gal.hidden;
-  function shotHtml(n) {
+  const showTodo = /[?&]todo(=|&|$)/.test(location.search);
+  const shotState = {}; // 노드 id → 'ok' | 'missing'. 확인 못 하면 비워 두고 이미지 오류로 판단한다
+  const hasShot = (n) => !!(n && n.shot) && (showTodo || shotState[n.id] !== 'missing');
+  // 서버에 올린 페이지면 캡처 파일이 있는지 HEAD 요청으로 미리 확인한다 (file://은 건너뛴다)
+  function probeShots() {
+    if (showTodo || location.protocol === 'file:' || !window.fetch) return Promise.resolve();
+    return Promise.all(shots.map((n) => fetch(n.shot.src, { method: 'HEAD', cache: 'no-store' })
+      .then((r) => { shotState[n.id] = r.ok ? 'ok' : 'missing'; })
+      .catch(() => { /* 확인 못 하면 이미지 오류로 판단한다 */ })));
+  }
+  function syncGalButton() {
+    const any = showTodo || location.protocol === 'file:' || shots.some((n) => shotState[n.id] === 'ok');
+    $('#btn-gal').hidden = !any;
+  }
+  function shotHtml(n, lazy) {
     const s = n.shot;
-    return '<figure class="shot"><div class="frame"><img src="' + esc(s.src) + '" alt="' + esc(s.text) + '" loading="lazy">'
+    return '<figure class="shot"><div class="frame"><img src="' + esc(s.src) + '" alt="' + esc(s.text) + '"' + (lazy ? ' loading="lazy"' : '') + '>'
       + '<div class="todo"><b>캡처 예정</b><span>' + esc(s.text) + '</span><code>' + esc(s.src) + '</code></div></div>'
       + (s.caption ? '<figcaption>' + fmt(s.caption) + '</figcaption>' : '') + '</figure>';
   }
-  function watchImgs(root) {
+  // 이미지를 못 불러오면 ?todo일 때는 "캡처 예정" 자리를, 아니면 onMiss로 그 칸을 치운다
+  function watchImgs(root, onMiss) {
     root.querySelectorAll('.shot img').forEach((img) => {
-      const miss = () => img.closest('.shot').classList.add('missing');
+      const miss = () => {
+        const f = img.closest('.shot');
+        if (showTodo) f.classList.add('missing');
+        else onMiss(f);
+      };
       if (img.complete && img.naturalWidth === 0) miss();
       else img.addEventListener('error', miss, { once: true });
     });
@@ -564,7 +583,7 @@
   }
   function showPic(n) {
     parkPic();
-    if (!n || !n.shot || galOpen()) return;
+    if (!hasShot(n) || galOpen()) return;
     picNode = n;
     const body = pop.querySelector('.pb');
     if (!picOn) {
@@ -575,18 +594,18 @@
     picSide = sideMode();
     if (picSide) {
       pic.innerHTML = head + '<div class="pic-b">' + shotHtml(n) + '</div>';
-      watchImgs(pic);
       pic.hidden = false;
       pic.scrollTop = 0;
       document.body.classList.add('pic-on');
+      watchImgs(pic, () => parkPic()); // 보인 뒤에 감시해야, 바로 실패해도 다시 켜지지 않는다
     } else {
       if (!body) return;
       const el = document.createElement('div');
       el.className = 'pic-in';
       el.innerHTML = head + shotHtml(n);
-      watchImgs(el);
       body.insertBefore(el, body.firstChild);
       pop.classList.add('has-pic');
+      watchImgs(el, () => { el.remove(); pop.classList.remove('has-pic'); });
     }
   }
   function onPicClick(e) {
@@ -600,9 +619,17 @@
   }
   function openGallery(at) {
     closePop();
-    galIn.innerHTML = shots.map((n) => '<section id="g-' + esc(n.id) + '"><h2>' + esc(n.shot.text) + '<button type="button" class="to-node" data-node="' + esc(n.id) + '">지도에서 보기</button></h2>' + shotHtml(n) + '</section>').join('');
-    watchImgs(galIn);
-    $('#gal-toc').innerHTML = shots.map((n) => '<button type="button" data-to="g-' + esc(n.id) + '">' + esc(n.label) + '</button>').join('');
+    const list = shots.filter(hasShot);
+    galIn.innerHTML = list.length
+      ? list.map((n) => '<section id="g-' + esc(n.id) + '"><h2>' + esc(n.shot.text) + '<button type="button" class="to-node" data-node="' + esc(n.id) + '">지도에서 보기</button></h2>' + shotHtml(n, true) + '</section>').join('')
+      : '<p class="desc">아직 올린 화면이 없다.</p>';
+    $('#gal-toc').innerHTML = list.map((n) => '<button type="button" data-to="g-' + esc(n.id) + '">' + esc(n.label) + '</button>').join('');
+    watchImgs(galIn, (f) => {
+      const s = f.closest('section');
+      const b = document.querySelector('#gal-toc [data-to="' + s.id + '"]');
+      if (b) b.remove();
+      s.remove();
+    });
     gal.hidden = false;
     document.body.classList.add('gal-open');
     $('#gal-b').scrollTop = 0;
@@ -752,6 +779,11 @@
   function init() {
     for (const n of all) { n.w = n.el.offsetWidth; n.h = n.el.offsetHeight; }
     $('#scount').textContent = stars.length;
+    syncGalButton();
+    probeShots().then(() => {
+      syncGalButton();
+      if (picNode && !hasShot(picNode)) showPic(picNode); // 확인 전에 열린 패널도 다시 판단한다
+    });
     relayout(false);
     let id = '';
     try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { id = ''; }
