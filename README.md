@@ -18,7 +18,7 @@
 | 엔진 · 언어 | Unity 6 (6000.3.9f1) · C# |
 | 플랫폼 | Windows · Steam 출시 준비 |
 | 규모 | 게임 코드 C# 307파일 28,861줄 · 에디터 확장 29파일 5,016줄 · 커밋 1,627개 |
-| 연락처 | [bg94818@naver.com](mailto:bg94818@naver.com) · 010-2317-3328 |
+| 연락처 | [bg94818@naver.com](mailto:bg94818@naver.com) |
 
 ## 목차
 
