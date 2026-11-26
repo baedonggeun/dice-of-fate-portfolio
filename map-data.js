@@ -10,6 +10,7 @@
 window.MAP = {
   repo: '', // 저장소를 공개하면 'https://github.com/<계정>/<저장소>/blob/<커밋>/'을 넣는다. 그러면 코드 경로가 링크가 된다
   codeRoot: 'Assets/Scripts/',
+  video: 'https://youtu.be/d_l7lOozu9s', // 플레이 영상. 넣으면 상단 버튼과 안내창에 링크가 생긴다
 
   about: {
     title: '이 지도는',

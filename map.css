@@ -74,6 +74,11 @@ button { font: inherit; color: inherit; }
 .btn:hover { border-color: var(--faint); }
 .btn.main { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .btn b { color: var(--star); }
+a.btn { display: inline-block; color: inherit; text-decoration: none; }
+.btn[hidden] { display: none; }
+.narrow { display: none; } /* 좁은 화면에서만 보이는 짧은 글자 */
+.links { margin: 12px 0 0; }
+.links a { font-weight: 700; }
 
 #view { position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.4px); }
 #view.grabbing { cursor: grabbing; }
@@ -140,7 +145,7 @@ button { font: inherit; color: inherit; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
 .x { position: absolute; top: 12px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
 .x:hover { background: var(--surface-2); color: var(--ink); }
-.pb { padding: 2px 18px 18px; font-size: 14px; line-height: 1.65; }
+.pb { padding: 2px 18px 18px; font-size: 14px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; } /* 한글은 단어 단위로 줄바꿈 */
 .desc { margin: 12px 0 0; }
 .sec h3 { margin: 18px 0 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .sec.how h3 { color: var(--accent); }
@@ -233,7 +238,8 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
   #pop { top: auto; right: 0; bottom: 0; left: 0; width: auto; max-height: 60vh; border-radius: 16px 16px 0 0; }
   #pop.has-pic { max-height: 82vh; }
   .gal-h b { display: none; }
-  .ttl span, .ttl img, .hint { display: none; }
+  .ttl span, .ttl img, .hint, .wide { display: none; }
+  .narrow { display: inline; }
   .btn { padding: 7px 10px; }
   .hero img { width: 64px; height: 64px; }
 }

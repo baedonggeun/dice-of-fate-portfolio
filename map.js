@@ -31,6 +31,7 @@
   const bar = $('#bar'), view = $('#view'), lg = $('#lg'), nodesEl = $('#nodes'), pop = $('#pop');
   const world = $('#world'), pic = $('#pic'), gal = $('#gal'), galIn = $('#gal-in');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (D.video) { const v = $('#btn-video'); v.href = D.video; v.hidden = false; } // 플레이 영상 버튼
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -662,6 +663,7 @@
     let h = A.image
       ? '<div class="hero"><img src="' + esc(A.image) + '" alt=""><p class="desc">' + fmt(A.desc) + '</p></div>'
       : '<p class="desc">' + fmt(A.desc) + '</p>';
+    if (D.video) h += '<p class="links"><a href="' + esc(D.video) + '" target="_blank" rel="noopener">▶ 플레이 영상 보기 (YouTube)</a></p>';
     if (A.stats && A.stats.length) h += '<div class="stats">' + A.stats.map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('') + '</div>';
     h += sec('보는 법', ul([
       '노드를 누르면 그 기능이 하는 일과 구현 포인트, 코드 위치가 뜬다. 가지가 있는 노드는 누르면 펼쳐지고, 한 번 더 누르면 접힌다.',

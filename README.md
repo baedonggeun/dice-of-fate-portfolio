@@ -1,21 +1,24 @@
+<img src="img/key-art.png" width="110" align="right" alt="Dice of Fate 키 아트">
+
 # Dice of Fate: Aether Chronicles
 
 무기에 주사위를 달아 굴려 싸우는 턴제 전략 게임. Unity 6로 혼자 만들었다.
 
-<p align="center"><img src="img/key-art.png" width="180" alt="Dice of Fate 키 아트"></p>
-
-<!-- TODO 영상: 'Dice of Fate - Aether Chronicles.mov'를 유튜브(일부 공개)에 올리고 아래 줄의 주석을 풀어 영상 ID를 넣는다.
-[![플레이 영상](img/video-thumb.png)](https://youtu.be/영상ID) -->
+<p align="center">
+  <a href="https://youtu.be/d_l7lOozu9s"><img src="https://img.youtube.com/vi/d_l7lOozu9s/maxresdefault.jpg" width="720" alt="플레이 영상 보기 (YouTube, 53초)"></a><br>
+  <sub>▶ 이미지를 누르면 플레이 영상(53초)이 YouTube에서 열린다</sub>
+</p>
 
 | | |
 |---|---|
-| 플레이 영상 | 준비 중 |
+| 플레이 영상 | [YouTube에서 보기 (53초)](https://youtu.be/d_l7lOozu9s) |
 | 구현 지도 | [한 판의 흐름과 구현한 시스템을 펼쳐 보는 지도](https://baedonggeun.github.io/dice-of-fate-portfolio/implementation-map.html) |
 | 기간 | 2026.02 ~ 2026.11 (약 9개월) |
 | 인원 | 1인 개발 (구현 100%) |
 | 엔진 · 언어 | Unity 6 (6000.3.9f1) · C# |
 | 플랫폼 | Windows · Steam 출시 준비 |
 | 규모 | 게임 코드 C# 307파일 28,861줄 · 에디터 확장 29파일 5,016줄 · 커밋 1,627개 |
+| 연락처 | [bg94818@naver.com](mailto:bg94818@naver.com) · 010-2317-3328 |
 
 ## 목차
 
@@ -24,6 +27,7 @@
 3. [트러블슈팅](#트러블슈팅)
 4. [설계 규칙](#설계-규칙)
 5. [출시 준비](#출시-준비)
+6. [연락처](#연락처)
 
 ---
 
@@ -394,10 +398,13 @@ Steam(Windows) 상점 등록을 준비하며 최소·권장 사양을 실측으�
 
 ---
 
+## 연락처
+
+- 메일: [bg94818@naver.com](mailto:bg94818@naver.com)
+- 전화: 010-2317-3328
+
 ## 링크
 
 - 구현 지도: <https://baedonggeun.github.io/dice-of-fate-portfolio/implementation-map.html>
-- 플레이 영상: 준비 중
+- 플레이 영상: <https://youtu.be/d_l7lOozu9s> (53초)
 - GC 할당 측정 코드: [`bench/GcAllocBench.cs`](bench/GcAllocBench.cs)
-
-<!-- TODO 연락처(이메일)와 블로그 주소 -->
