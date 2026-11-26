@@ -2,7 +2,7 @@
 
 # Dice of Fate: Aether Chronicles
 
-무기에 주사위를 달아 굴려 싸우는 턴제 전략 게임. Unity 6로 혼자 만들었다.
+무기에 주사위를 달아 굴려 싸우는 턴제 전략 게임. 친구와 둘이 Unity 6로 만들었고, 게임 코드는 내가 맡았다.
 
 <p align="center">
   <a href="https://youtu.be/d_l7lOozu9s"><img src="https://img.youtube.com/vi/d_l7lOozu9s/maxresdefault.jpg" width="720" alt="플레이 영상 보기 (YouTube, 53초)"></a><br>
@@ -14,10 +14,10 @@
 | 플레이 영상 | [YouTube에서 보기 (53초)](https://youtu.be/d_l7lOozu9s) |
 | 구현 지도 | [한 판의 흐름과 구현한 시스템을 펼쳐 보는 지도](https://baedonggeun.github.io/dice-of-fate-portfolio/implementation-map.html) |
 | 기간 | 2026.02 ~ 2026.11 (약 9개월) |
-| 인원 | 1인 개발 (구현 100%) |
+| 인원 | 2인 개발 · 본인 담당: 게임 코드와 에디터 확장 (지금 코드 줄 기준 게임 코드 99%, 에디터 확장 100% — git blame) |
 | 엔진 · 언어 | Unity 6 (6000.3.9f1) · C# |
 | 플랫폼 | Windows · Steam 출시 준비 |
-| 규모 | 게임 코드 C# 307파일 28,861줄 · 에디터 확장 29파일 5,016줄 · 커밋 1,627개 |
+| 규모 | 게임 코드 C# 307파일 28,861줄 · 에디터 확장 29파일 5,016줄 · 커밋 1,706개 (본인 1,627개) |
 | 연락처 | [bg94818@naver.com](mailto:bg94818@naver.com) |
 
 ## 목차
@@ -66,36 +66,34 @@ public void Set(State newState, bool forceReset = false, bool forceCancel = fals
 
 ### 2. 관리자는 한 벌, 일은 서비스로
 
-- 전투·상점·맵·화면·소리 관리자는 `MonoSingleton<T>`로 하나만 유지한다. 씬에 놓인 관리자 10개는 `Awake`에서 자리를 잡고, 이펙트·효과음·문자열 관리자 3개는 처음 찾는 순간 만들어진다. 찾는 쪽 코드는 어느 경우든 `XxxManager.Instance` 한 줄이다.
-- 관리자는 일을 MonoBehaviour가 아닌 서비스 클래스에 나눠 맡긴다. 런 관리자는 서비스 8개(슬롯·경제·가챠·상점·상점 상태·속성 보관함·무기 스펙·런 통계), 전투 관리자는 6개를 쓴다.
+- 관리자는 팀원이 만든 `MonoSingleton<T>` 기반 클래스로 하나만 유지한다. 그 위에서 나는 관리자가 일을 MonoBehaviour가 아닌 서비스 클래스에 나눠 맡는 구조를 만들었다. 런 관리자는 서비스 8개(슬롯·경제·가챠·상점·상점 상태·속성 보관함·무기 스펙·런 통계), 전투 관리자는 6개를 쓴다.
+- 런 관리자는 값을 읽을 때는 서비스에 위임하고, 값이 바뀌면 이벤트 9개(골드 변경, 슬롯 변경 등)로 알린다. 켜져 있는 화면이 이를 구독해 다시 그린다.
 - 설정 값은 ScriptableObject 에셋으로 나누고, 데이터 관리자가 그 가운데 11개를 들고 시작할 때 조회 캐시를 만든다. 예: 조합 규칙 38개를 (무기, 속성) → 결과 표로 만들어 두고 조합할 때 바로 찾는다.
 
 ```csharp
-// MonoSingleton.cs (발췌)
-public static T Instance
-{
-    get
-    {
-        if (_applicationIsQuitting) return null;
-        if (_instance == null) CreateInstance();   // 씬에서 찾고, 없으면 만든다
-        return _instance;
-    }
-}
+// RunManager.cs (발췌)
+private SlotService slots;
+private EconomyService economy;
+// ... 가챠·상점·속성 보관함·상점 상태 서비스 (생략)
+public WeaponSpecService WeaponSpecs { get; } = new WeaponSpecService();
+public RunStatsService Stats { get; } = new RunStatsService();
 
-private static void CreateInstance()
+public IReadOnlyList<ItemInstance> WeaponSlots => slots.WeaponSlots;   // 읽기는 서비스에 위임
+public int Gold => economy.Gold;
+
+public event Action<int> OnGoldChanged;   // 값이 바뀌면 알린다 (이벤트 9개 가운데 일부)
+public event Action OnSlotsChanged;
+
+protected override void InitSingleton()
 {
-    T[] objects = FindObjectsByType<T>(FindObjectsSortMode.InstanceID);
-    if (objects.Length > 0)
-    {
-        _instance = objects[0];                     // 두 번째부터는 지운다 (생략)
-    }
-    else
-    {
-        GameObject go = new GameObject(typeof(T).Name);
-        _instance = go.AddComponent<T>();
-        DontDestroyOnLoad(go);
-    }
-    _instance.InitSingleton();
+    base.InitSingleton();
+    slots = new SlotService(MAX_WEAPON_SLOTS, INITIAL_WEAPON_SLOTS);
+    economy = new EconomyService(startingGold, startingGachaTickets);
+    gacha = new GachaService();
+    shop = new ShopService();
+    attributeStack = new AttributeStackService();
+    shopState = new ShopStateService();
+    // ... (생략)
 }
 ```
 
@@ -378,7 +376,7 @@ RunManager.Instance?.WeaponSpecs.FlushIfDirty(InvalidationSource.SynergyTier);
 | SO | ScriptableObject 설정 데이터 |
 | Calculator | 정적 순수 함수 모음 |
 
-커밋 본문에는 `Why:`(이유)를, 다른 방법을 검토했으면 `Alternatives:`를 남기는 규칙으로 작업했다. 위 트러블슈팅도 이 기록에서 다시 꺼낸 것이다.
+내 커밋 본문에는 `Why:`(이유)를, 다른 방법을 검토했으면 `Alternatives:`를 남기는 규칙으로 작업했다. 위 트러블슈팅도 이 기록에서 다시 꺼낸 것이다.
 
 ---
 
@@ -401,7 +399,6 @@ Steam(Windows) 상점 등록을 준비하며 최소·권장 사양을 실측으�
 ## 연락처
 
 - 메일: [bg94818@naver.com](mailto:bg94818@naver.com)
-- 전화: 010-2317-3328
 
 ## 링크
 
