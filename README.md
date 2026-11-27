@@ -13,6 +13,7 @@
 |---|---|
 | 플레이 영상 | [YouTube에서 보기 (53초)](https://youtu.be/d_l7lOozu9s) |
 | 구현 지도 | [한 판의 흐름과 구현한 시스템을 펼쳐 보는 지도](https://baedonggeun.github.io/dice-of-fate-portfolio/implementation-map.html) |
+| PDF 포트폴리오 | [baedonggeun-portfolio.pdf](baedonggeun-portfolio.pdf) (8쪽) |
 | 기간 | 2026.02 ~ 2026.11 (약 9개월) |
 | 인원 | 2인 개발 · 본인 담당: 게임 코드와 에디터 확장 (지금 코드 줄 기준 게임 코드 99%, 에디터 확장 100% — git blame) |
 | 엔진 · 언어 | Unity 6 (6000.3.9f1) · C# |
@@ -448,4 +449,5 @@ Steam(Windows) 상점 등록을 준비하며 최소·권장 사양을 실측으�
 
 - 구현 지도: <https://baedonggeun.github.io/dice-of-fate-portfolio/implementation-map.html>
 - 플레이 영상: <https://youtu.be/d_l7lOozu9s> (53초)
+- PDF 포트폴리오: <https://baedonggeun.github.io/dice-of-fate-portfolio/baedonggeun-portfolio.pdf>
 - GC 할당 측정 코드: [`bench/GcAllocBench.cs`](bench/GcAllocBench.cs)
