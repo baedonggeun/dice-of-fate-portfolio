@@ -362,6 +362,48 @@ RunManager.Instance?.WeaponSpecs.FlushIfDirty(InvalidationSource.SynergyTier);
 
 ## 설계 규칙
 
+### 설계 원칙을 적용한 곳
+
+| 원칙 | 적용한 곳 |
+|---|---|
+| 다형성 (전략 패턴) | 속성 효과 6종(`AttributeEffect`)과 시너지 적중 효과 6종(`SynergyAttrEffect`)은 효과마다 클래스 하나에 동작을 담는다. 아이템·시너지 데이터의 `[SerializeReference]` 필드에서, 직접 만든 인스펙터 드롭다운(`SubclassSelectorDrawer`)으로 효과 클래스를 고른다. 전투 코드는 데이터에 담긴 효과의 `Apply`·`Emit`을 불러 쓰고, 효과 동작을 바꿀 때는 그 클래스만 고친다. |
+| 단일 책임 | 속성 효과 하나를 `Apply`(효과 적용) · `Emit`(팝업·이펙트 같은 연출) · `Describe`(툴팁 문구)로 나눴다. 툴팁·도감은 전투 없이 `Describe`만 부른다. 무기 스펙은 상태 모으기(`WeaponSpecService`)와 계산(`WeaponSpecCalculator.Compute`)을 나눴다. |
+| 매개변수·콜백으로 의존 줄이기 | 보상 서비스(`RewardService`)는 맵·확률 설정을 매개변수로 받고, 골드·티켓 같은 지급은 콜백(`Action<int>` 등)으로 받아 관리자를 참조하지 않는다. 무기 스펙 계산(`WeaponSpecCalculator.Compute`)도 필요한 값을 모두 매개변수로 받는 정적 함수라 관리자 없이 돌아간다. |
+| 옵저버 · 템플릿 메서드 | 런 관리자는 값이 바뀌면 이벤트 9개(`OnGoldChanged`, `OnSlotsChanged` 등)로 알린다. 화면 스크립트 32개는 `UIBinderBase`를 상속해, 켜질 때 구독하고 지금 값으로 한 번 그리며 꺼질 때 구독을 푸는 순서를 똑같이 따른다. 구독·해제는 추상 메서드 짝이라 상속하는 쪽이 둘 다 구현해야 한다. |
+| 읽기 전용 구조체 | 효과에 넘기는 문맥(`AttrEffectContext`, `SynergyEffectContext`)과 결과(`EffectOutcome`)는 `readonly struct`이고 `in`으로 넘긴다. 공격마다 문맥·결과를 힙 객체로 만들지 않고, 넘길 때 복사하지도 않는다. |
+
+```csharp
+// AttributeEffect.cs (발췌) — 효과 하나를 세 가지 일로 나눈다
+[Serializable]
+public abstract class AttributeEffect
+{
+    public abstract EffectOutcome Apply(in AttrEffectContext ctx);                  // 효과 적용
+    public abstract void Emit(in AttrEffectContext ctx, in EffectOutcome outcome);  // 연출
+    public abstract (string main, string reinforced) Describe();                    // 툴팁 문구
+}
+
+// CombinedItemDataSO.cs — 인스펙터 드롭다운에서 효과 클래스를 고른다
+[SerializeReference, SubclassSelector]
+public AttributeEffect attrEffect;
+
+// DiceController.cs (발췌) — 전투 코드는 데이터에 담긴 효과를 부른다
+var attrOutcome = combo.attrEffect.Apply(in baseCtx);
+combo.attrEffect.Emit(in baseCtx, in attrOutcome);
+
+// RewardService.cs (발췌) — 지급할 곳은 콜백으로 받는다. 런 관리자를 참조하지 않는다
+public void Grant(RewardTier tier, System.Action<int> addGold, System.Action<int> addGachaTickets,
+    System.Action<int> increasePlayerMaxHp, System.Action<float> applyRareBoost, System.Action<float> applyEpicBoost)
+{
+    addGold(tier.gold);
+    addGachaTickets(tier.gachaTickets);
+    // ... 최대 체력·확률 보정 (생략)
+}
+```
+
+적용 범위: 위 원칙은 표에 적은 곳에 적용했다. 효과 클래스 안이나 관리자끼리는 싱글톤(`RunManager.Instance` 등)으로 직접 찾는 곳이 많고, 속성 종류 자체를 늘리려면 보관함 칸·조합 레시피·화면을 함께 고쳐야 한다.
+
+### 이름 규칙
+
 클래스 이름의 접미사로 책임을 나눴다. 새 클래스를 만들 때 이 표에 맞는지 먼저 확인한다.
 
 | 접미사 | 맡는 일 |
@@ -375,6 +417,8 @@ RunManager.Instance?.WeaponSpecs.FlushIfDirty(InvalidationSource.SynergyTier);
 | State | 상태 머신 노드 (Enter · Update · Exit) |
 | SO | ScriptableObject 설정 데이터 |
 | Calculator | 정적 순수 함수 모음 |
+
+### 커밋 기록
 
 내 커밋 본문에는 `Why:`(이유)를, 다른 방법을 검토했으면 `Alternatives:`를 남기는 규칙으로 작업했다. 위 트러블슈팅도 이 기록에서 다시 꺼낸 것이다.
 
